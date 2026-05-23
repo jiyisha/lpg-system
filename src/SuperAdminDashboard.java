@@ -1,3 +1,4 @@
+
 import javax.swing.*;
 import javax.swing.border.*;
 import javax.swing.table.*;
@@ -68,13 +69,22 @@ public class SuperAdminDashboard extends JFrame {
                 g2.drawLine(getWidth()-1, 0, getWidth()-1, getHeight());
                 g2.dispose();
             }
+            @Override
+            public Dimension getMaximumSize() { return new Dimension(210, Integer.MAX_VALUE); }
+            @Override
+            public Dimension getPreferredSize() { return new Dimension(210, super.getPreferredSize().height); }
         };
         sb.setOpaque(false);
-        sb.setPreferredSize(new Dimension(256, 0));
+        sb.setPreferredSize(new Dimension(210, 0));
         sb.setLayout(new BoxLayout(sb, BoxLayout.Y_AXIS));
 
-        sb.add(buildLogoArea());
-        sb.add(buildUserInfo());
+        JPanel logoArea = buildLogoArea();
+        logoArea.setAlignmentX(0.0f);
+        sb.add(logoArea);
+
+        JPanel userInfo = buildUserInfo();
+        userInfo.setAlignmentX(0.0f);
+        sb.add(userInfo);
         sb.add(Box.createVerticalStrut(8));
         addSidebarLabel(sb, "MAIN MENU");
 
@@ -86,8 +96,8 @@ public class SuperAdminDashboard extends JFrame {
 
         sb.add(Box.createVerticalGlue());
         addSidebarLabel(sb, "ACCOUNT");
-
         JButton logout = createMenuBtn("Logout", "Sign out of system");
+        logout.setAlignmentX(Component.LEFT_ALIGNMENT);
         logout.addActionListener(e -> {
             ds.logActivity(currentAdmin.username, "Logout", "");
             dispose();
@@ -109,8 +119,8 @@ public class SuperAdminDashboard extends JFrame {
             }
         };
         area.setOpaque(false);
-        area.setMaximumSize(new Dimension(256, 72));
-        area.setPreferredSize(new Dimension(256, 72));
+        area.setMaximumSize(new Dimension(210, 66));
+        area.setPreferredSize(new Dimension(210, 66));
         area.setLayout(new BorderLayout(12, 0));
         area.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
@@ -168,8 +178,8 @@ public class SuperAdminDashboard extends JFrame {
             }
         };
         panel.setOpaque(false);
-        panel.setMaximumSize(new Dimension(256, 60));
-        panel.setPreferredSize(new Dimension(256, 60));
+        panel.setMaximumSize(new Dimension(210, 56));
+        panel.setPreferredSize(new Dimension(210, 56));
         panel.setLayout(new BorderLayout(10, 0));
         panel.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
 
@@ -217,15 +227,17 @@ public class SuperAdminDashboard extends JFrame {
         return panel;
     }
 
-    private void addSidebarLabel(JPanel sb, String text) {
-        JLabel lbl = new JLabel(text);
-        lbl.setFont(new Font("SansSerif", Font.BOLD, 9));
-        lbl.setForeground(new Color(0x4A6A84));
-        lbl.setBorder(BorderFactory.createEmptyBorder(10, 20, 4, 0));
-        lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
-        lbl.setMaximumSize(new Dimension(256, 28));
-        sb.add(lbl);
-    }
+       private void addSidebarLabel(JPanel sb, String text) {
+    JLabel lbl = new JLabel(text);
+    lbl.setFont(new Font("SansSerif", Font.BOLD, 9));
+    lbl.setForeground(new Color(0x4A6A84));
+    lbl.setBorder(BorderFactory.createEmptyBorder(10, 20, 4, 0));
+    lbl.setAlignmentX(0.0f);
+    lbl.setMaximumSize(new Dimension(210, 28));
+    lbl.setMinimumSize(new Dimension(210, 28));
+    lbl.setPreferredSize(new Dimension(210, 28));
+    sb.add(lbl);
+}
 
     private JButton createMenuBtn(String label, String tooltip) {
         JButton btn = new JButton() {
@@ -265,8 +277,8 @@ public class SuperAdminDashboard extends JFrame {
         btn.setFocusPainted(false);
         btn.setOpaque(false);
         btn.setHorizontalAlignment(SwingConstants.LEFT);
-        btn.setPreferredSize(new Dimension(256, 42));
-        btn.setMaximumSize(new Dimension(256, 42));
+        btn.setPreferredSize(new Dimension(210, 38));
+        btn.setMaximumSize(new Dimension(210, 38));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setToolTipText(tooltip);
 
@@ -282,6 +294,7 @@ public class SuperAdminDashboard extends JFrame {
             loadPage(label);
             menuButtons.forEach(Component::repaint);
         });
+        btn.setAlignmentX(0.0f);
         return btn;
     }
 

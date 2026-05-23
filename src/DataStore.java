@@ -16,7 +16,7 @@ public class DataStore {
     public static final String[] BRANDS = {
         "Shine Gaz", "Regasco", "Equi Gaz", "Town Gaz", "Luzon Gas", "Superkalan"
     };
-    public static final String[] SIZES              = {"11kg", "22kg"};
+   
     public static final String[] ORDER_STATUSES     = {"Pending", "Out for Delivery", "Delivered", "Cancelled"};
     public static final String[] PAYMENT_METHODS    = {"Cash", "GCash", "PayMaya"};
     public static final String[] PAYMENT_STATUSES   = {"Unpaid", "Paid"};
@@ -459,7 +459,7 @@ public class DataStore {
         try (PreparedStatement ps = DBConnection.get().prepareStatement(sql)) {
             ps.setString(1, o.id);           ps.setString(2, o.customerName);
             ps.setString(3, o.address);      ps.setInt(4, p.productId);
-            ps.setString(5, o.size);         ps.setInt(6, o.qty);
+            ps.setString(5, "");         ps.setInt(6, o.qty);
             ps.setDouble(7, o.pricePerUnit); ps.setDouble(8, o.deliveryFee);
             ps.setDouble(9, o.total);        ps.setString(10, o.status);
             ps.setString(11, o.date);        ps.setInt(12, processedByUserId);
@@ -478,7 +478,7 @@ public class DataStore {
                    + "PaymentMethod=?, DeliveryType=?, PaymentStatus=? WHERE OrderID=?";
         try (PreparedStatement ps = DBConnection.get().prepareStatement(sql)) {
             ps.setString(1, o.customerName); ps.setString(2, o.address);
-            ps.setInt(3, p.productId);       ps.setString(4, o.size);
+            ps.setInt(3, p.productId);       ps.setString(4, "");
             ps.setInt(5, o.qty);             ps.setDouble(6, o.pricePerUnit);
             ps.setDouble(7, o.deliveryFee);  ps.setDouble(8, o.total);
             ps.setString(9, o.status);
@@ -1286,7 +1286,7 @@ public class DataStore {
     }
 
     public static class Order {
-        public String id, customerName, address, brand, size, status, date;
+        public String id, customerName, address, brand, status, date;
         public String paymentMethod  = "Cash";
         public String deliveryType   = "Delivery";
         public String paymentStatus  = "Unpaid";
@@ -1295,7 +1295,7 @@ public class DataStore {
         public double pricePerUnit, deliveryFee, total;
         public Order(String id,String cust,String addr,String brand,String size,
                      int qty,double ppu,double fee,String status,String date) {
-            this.id=id;customerName=cust;address=addr;this.brand=brand;this.size=size;
+            this.id=id;customerName=cust;address=addr;this.brand=brand;
             this.qty=qty;pricePerUnit=ppu;deliveryFee=fee;total=qty*ppu+fee;this.status=status;this.date=date;
         }
     }
@@ -1402,3 +1402,5 @@ public class DataStore {
         return list;
     }
 }
+
+

@@ -65,22 +65,25 @@ public class AdminDashboard extends JFrame {
                     0, getHeight(), new Color(0x0A1628));
                 g2.setPaint(gp);
                 g2.fillRect(0, 0, getWidth(), getHeight());
-                // Right border
                 g2.setColor(UIKit.SIDEBAR_BORDER);
                 g2.drawLine(getWidth()-1, 0, getWidth()-1, getHeight());
                 g2.dispose();
             }
+            @Override
+            public Dimension getMaximumSize() { return new Dimension(210, Integer.MAX_VALUE); }
+            @Override
+            public Dimension getPreferredSize() { return new Dimension(210, super.getPreferredSize().height); }
         };
         sb.setOpaque(false);
-        sb.setPreferredSize(new Dimension(256, 0));
+        sb.setPreferredSize(new Dimension(210, 0));
         sb.setLayout(new BoxLayout(sb, BoxLayout.Y_AXIS));
 
-        // Logo area
         JPanel logoArea = buildLogoArea("ADMIN");
+        logoArea.setAlignmentX(0.0f);
         sb.add(logoArea);
 
-        // User info
         JPanel userInfo = buildUserInfo();
+        userInfo.setAlignmentX(0.0f);
         sb.add(userInfo);
 
         sb.add(Box.createVerticalStrut(8));
@@ -94,8 +97,8 @@ public class AdminDashboard extends JFrame {
 
         sb.add(Box.createVerticalGlue());
         addSidebarLabel(sb, "ACCOUNT");
-
         JButton logout = createMenuBtn("Logout", "Sign out of system");
+        logout.setAlignmentX(Component.LEFT_ALIGNMENT);
         logout.addActionListener(e -> {
             ds.logActivity(currentAdmin.username, "Logout", "");
             dispose();
@@ -118,12 +121,11 @@ public class AdminDashboard extends JFrame {
             }
         };
         area.setOpaque(false);
-        area.setMaximumSize(new Dimension(256, 72));
-        area.setPreferredSize(new Dimension(256, 72));
+        area.setMaximumSize(new Dimension(210, 66));
+        area.setPreferredSize(new Dimension(210, 66));
         area.setLayout(new BorderLayout(12, 0));
         area.setBorder(BorderFactory.createEmptyBorder(14, 18, 14, 18));
 
-        // Logo icon
         JPanel logoIcon = new JPanel() {
             @Override
             protected void paintComponent(Graphics g) {
@@ -179,12 +181,11 @@ public class AdminDashboard extends JFrame {
             }
         };
         panel.setOpaque(false);
-        panel.setMaximumSize(new Dimension(256, 60));
-        panel.setPreferredSize(new Dimension(256, 60));
+        panel.setMaximumSize(new Dimension(210, 56));
+        panel.setPreferredSize(new Dimension(210, 56));
         panel.setLayout(new BorderLayout(10, 0));
         panel.setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
 
-        // Avatar
         JPanel avatar = new JPanel() {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
@@ -231,41 +232,30 @@ public class AdminDashboard extends JFrame {
         return panel;
     }
 
-    private void addSidebarLabel(JPanel sb, String text) {
-        JLabel lbl = new JLabel(text);
-        lbl.setFont(new Font("SansSerif", Font.BOLD, 9));
-        lbl.setForeground(new Color(0x4A6A84));
-        lbl.setBorder(BorderFactory.createEmptyBorder(10, 20, 4, 0));
-        lbl.setAlignmentX(Component.LEFT_ALIGNMENT);
-        lbl.setMaximumSize(new Dimension(256, 28));
-        sb.add(lbl);
-    }
+private void addSidebarLabel(JPanel sb, String text) {
+    JLabel lbl = new JLabel(text);
+    lbl.setFont(new Font("SansSerif", Font.BOLD, 9));
+    lbl.setForeground(new Color(0x4A6A84));
+    lbl.setBorder(BorderFactory.createEmptyBorder(10, 20, 4, 0));
+    lbl.setAlignmentX(0.0f);
+    lbl.setMaximumSize(new Dimension(210, 28));
+    lbl.setMinimumSize(new Dimension(210, 28));
+    lbl.setPreferredSize(new Dimension(210, 28));
+    sb.add(lbl);
+}
 
-    // ─────────────────────────────────────────────────────────────
-    //  FIXED: createMenuBtn – no lambda in Font constructor, 
-    //         no reflection, use simple setHover() method
-    // ─────────────────────────────────────────────────────────────
     private JButton createMenuBtn(String label, String tooltip) {
-        // Custom button with hover state
         class MenuButton extends JButton {
             private boolean hovered = false;
-
-            public void setHover(boolean h) {
-                hovered = h;
-                repaint();
-            }
-
+            public void setHover(boolean h) { hovered = h; repaint(); }
             @Override
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
                 boolean sel = label.equals(activeMenu);
-
                 if (sel) {
-                    // Selected: sky blue highlight
                     g2.setColor(UIKit.ACCENT);
                     g2.fillRoundRect(10, 2, getWidth() - 20, getHeight() - 4, 10, 10);
-                    // Active indicator
                     g2.fillRoundRect(0, 8, 4, getHeight() - 16, 4, 4);
                     g2.setColor(new Color(255, 255, 255, 40));
                     g2.fillRoundRect(10, 2, getWidth() - 20, (getHeight() - 4) / 2, 10, 10);
@@ -273,16 +263,9 @@ public class AdminDashboard extends JFrame {
                     g2.setColor(UIKit.SIDEBAR_HOVER);
                     g2.fillRoundRect(10, 2, getWidth() - 20, getHeight() - 4, 10, 10);
                 }
-
-                // Icon area (colored dot when selected)
-                if (sel) {
-                    g2.setColor(new Color(255, 255, 255, 180));
-                } else {
-                    g2.setColor(new Color(0x4A6A84));
-                }
+                if (sel) g2.setColor(new Color(255, 255, 255, 180));
+                else g2.setColor(new Color(0x4A6A84));
                 g2.fillRoundRect(22, getHeight()/2 - 3, 6, 6, 3, 3);
-
-                // Label text
                 g2.setFont(getFont());
                 g2.setColor(sel ? Color.WHITE : new Color(0xB0CCE0));
                 FontMetrics fm = g2.getFontMetrics();
@@ -290,25 +273,22 @@ public class AdminDashboard extends JFrame {
                 g2.dispose();
             }
         }
-
         MenuButton btn = new MenuButton();
         btn.setText(label);
-        btn.setFont(new Font("SansSerif", Font.PLAIN, 13));   // FIXED: removed wrong lambda line
+        btn.setFont(new Font("SansSerif", Font.PLAIN, 13));
         btn.setContentAreaFilled(false);
         btn.setBorderPainted(false);
         btn.setFocusPainted(false);
         btn.setOpaque(false);
         btn.setHorizontalAlignment(SwingConstants.LEFT);
-        btn.setPreferredSize(new Dimension(256, 42));
-        btn.setMaximumSize(new Dimension(256, 42));
+        btn.setPreferredSize(new Dimension(210, 38));
+        btn.setMaximumSize(new Dimension(210, 38));
         btn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         btn.setToolTipText(tooltip);
-
         btn.addMouseListener(new MouseAdapter() {
             public void mouseEntered(MouseEvent e) { btn.setHover(true); }
             public void mouseExited(MouseEvent e)  { btn.setHover(false); }
         });
-
         btn.addActionListener(e -> {
             activeMenu = label;
             loadPage(label);
@@ -325,7 +305,6 @@ public class AdminDashboard extends JFrame {
                 Graphics2D g2 = (Graphics2D) g.create();
                 g2.setColor(UIKit.TOPBAR_BG);
                 g2.fillRect(0, 0, getWidth(), getHeight());
-                // Bottom border
                 g2.setColor(UIKit.BORDER_COLOR);
                 g2.drawLine(0, getHeight() - 1, getWidth(), getHeight() - 1);
                 g2.dispose();
@@ -355,11 +334,9 @@ public class AdminDashboard extends JFrame {
         left.add(Box.createVerticalGlue());
         bar.add(left, BorderLayout.WEST);
 
-        // Right actions
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 12, 12));
         right.setOpaque(false);
 
-        // Clock
         JLabel clock = new JLabel();
         clock.setFont(new Font("SansSerif", Font.PLAIN, 12));
         clock.setForeground(UIKit.TEXT_MID);
@@ -369,18 +346,15 @@ public class AdminDashboard extends JFrame {
         t.getActionListeners()[0].actionPerformed(null);
         right.add(clock);
 
-        // Divider
         JSeparator sep = new JSeparator(JSeparator.VERTICAL);
         sep.setPreferredSize(new Dimension(1, 24));
         sep.setForeground(UIKit.BORDER_COLOR);
         right.add(sep);
 
-        // Bell button
         JButton bellBtn = UIKit.bellButton();
         bellBtn.addActionListener(e -> loadPage("Notifications"));
         right.add(bellBtn);
 
-        // Avatar
         JPanel avatar = new JPanel() {
             protected void paintComponent(Graphics g) {
                 Graphics2D g2 = (Graphics2D) g.create();
@@ -408,10 +382,8 @@ public class AdminDashboard extends JFrame {
     private void loadPage(String page) {
         activeMenu = page;
         pageTitle.setText(page);
-        // Set contextual subtitle
         String subtitle = getSubtitle(page);
         pageSubtitle.setText(subtitle);
-
         contentArea.removeAll();
         JComponent pc;
         switch (page) {
@@ -455,7 +427,6 @@ public class AdminDashboard extends JFrame {
         JPanel p = UIKit.padded();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
 
-        // ── KPI Cards row ──
         JPanel cards = new JPanel(new GridLayout(1, 4, 14, 0));
         cards.setOpaque(false);
         cards.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110));
@@ -467,12 +438,10 @@ public class AdminDashboard extends JFrame {
         p.add(cards);
         p.add(Box.createVerticalStrut(18));
 
-        // ── Revenue chart ──
         JPanel revenueCard = buildChartCard("Revenue Trend", false);
         p.add(revenueCard);
         p.add(Box.createVerticalStrut(14));
 
-        // ── Status + Units row ──
         JPanel statusRow = new JPanel(new GridLayout(1, 2, 14, 0));
         statusRow.setOpaque(false);
         statusRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 230));
@@ -495,7 +464,6 @@ public class AdminDashboard extends JFrame {
         p.add(statusRow);
         p.add(Box.createVerticalStrut(14));
 
-        // ── Recent Orders table ──
         JPanel tableCard = UIKit.card();
         tableCard.setLayout(new BorderLayout());
         tableCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 280));
@@ -602,12 +570,10 @@ public class AdminDashboard extends JFrame {
         for (int i = 0; i < 4; i++) {
             JPanel row = new JPanel(new BorderLayout(10, 0));
             row.setOpaque(false);
-
             JLabel lbl = new JLabel(labels[i]);
             lbl.setFont(new Font("SansSerif", Font.PLAIN, 12));
             lbl.setForeground(UIKit.TEXT_MID);
             lbl.setPreferredSize(new Dimension(130, 0));
-
             JProgressBar bar = new JProgressBar(0, total);
             bar.setValue(vals[i]);
             bar.setBackground(UIKit.CONTENT_BG);
@@ -615,13 +581,11 @@ public class AdminDashboard extends JFrame {
             bar.setBorder(null);
             bar.setStringPainted(false);
             bar.setPreferredSize(new Dimension(0, 8));
-
             JLabel cnt = new JLabel(String.valueOf(vals[i]));
             cnt.setFont(new Font("SansSerif", Font.BOLD, 13));
             cnt.setForeground(UIKit.TEXT_DARK);
             cnt.setPreferredSize(new Dimension(36, 0));
             cnt.setHorizontalAlignment(SwingConstants.RIGHT);
-
             row.add(lbl, BorderLayout.WEST);
             row.add(bar, BorderLayout.CENTER);
             row.add(cnt, BorderLayout.EAST);
@@ -631,14 +595,13 @@ public class AdminDashboard extends JFrame {
         return c;
     }
 
-    // ─── Inventory ───────────────────────────────────────────────
+    // ─── Inventory (no size column) ─────────────────────────────────
     private JScrollPane pageInventory() {
         JPanel p = UIKit.padded();
         p.setLayout(new BorderLayout(0, 16));
 
         List<DataStore.Product> products = ds.getProducts();
 
-        // Mini stock cards
         JPanel top = new JPanel(new GridLayout(1, Math.max(1, products.size()), 12, 0));
         top.setOpaque(false);
         top.setPreferredSize(new Dimension(0, 96));
@@ -646,16 +609,13 @@ public class AdminDashboard extends JFrame {
             JPanel card = UIKit.card();
             card.setLayout(new BorderLayout());
             card.setBorder(BorderFactory.createEmptyBorder(12, 14, 12, 14));
-
             JLabel brand = new JLabel(pr.brand);
             brand.setFont(new Font("SansSerif", Font.BOLD, 11));
             brand.setForeground(UIKit.TEXT_MID);
-
             boolean isLow = pr.filled <= ds.getLowStockAlert();
             JLabel stock = new JLabel(pr.filled + " cyl.");
             stock.setFont(new Font("SansSerif", Font.BOLD, 20));
             stock.setForeground(isLow ? UIKit.ACCENT4 : UIKit.TEXT_DARK);
-
             card.add(brand, BorderLayout.NORTH);
             card.add(stock, BorderLayout.CENTER);
             if (isLow) {
@@ -668,17 +628,14 @@ public class AdminDashboard extends JFrame {
         }
         p.add(top, BorderLayout.NORTH);
 
-        // Main table
         JPanel center = new JPanel(new BorderLayout(0, 12));
         center.setOpaque(false);
 
         JPanel toolbar = new JPanel(new BorderLayout(10, 0));
         toolbar.setOpaque(false);
         toolbar.setPreferredSize(new Dimension(0, 46));
-
         JTextField search = UIKit.searchField("Search product...");
         toolbar.add(search, BorderLayout.CENTER);
-
         JPanel btnPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 4));
         btnPanel.setOpaque(false);
         JButton restockBtn = UIKit.accentBtn("+ Restock Product");
@@ -686,17 +643,18 @@ public class AdminDashboard extends JFrame {
         toolbar.add(btnPanel, BorderLayout.EAST);
         center.add(toolbar, BorderLayout.NORTH);
 
+        // Table columns: #, Brand, Filled, Empty, Total, Price/cyl, Action
         DefaultTableModel model = new DefaultTableModel(
-            new String[]{"#", "Brand", "Size", "Filled", "Empty", "Total", "Price/cyl", "Action"}, 0) {
-            public boolean isCellEditable(int r, int c) { return c == 7; }
+            new String[]{"#", "Brand", "Filled", "Empty", "Total", "Price/cyl", "Action"}, 0) {
+            public boolean isCellEditable(int r, int c) { return c == 6; }
         };
         refreshInventoryModel(model);
 
         JTable tbl = new JTable(model);
         tbl.setRowHeight(42);
         UIKit.styleTable(tbl);
-        tbl.getColumnModel().getColumn(7).setCellRenderer(new RestockOnlyRenderer());
-        tbl.getColumnModel().getColumn(7).setCellEditor(new RestockOnlyEditor(new JCheckBox(), model, p));
+        tbl.getColumnModel().getColumn(6).setCellRenderer(new RestockOnlyRenderer());
+        tbl.getColumnModel().getColumn(6).setCellEditor(new RestockOnlyEditor(new JCheckBox(), model, p));
 
         search.getDocument().addDocumentListener(new javax.swing.event.DocumentListener() {
             public void insertUpdate(javax.swing.event.DocumentEvent e)  { filterInventory(search, model); }
@@ -721,7 +679,6 @@ public class AdminDashboard extends JFrame {
 
         JPanel tableWrapper = UIKit.card();
         tableWrapper.setLayout(new BorderLayout());
-        tableWrapper.setBorder(BorderFactory.createEmptyBorder(0, 0, 0, 0));
         tableWrapper.add(UIKit.tableScroll(tbl), BorderLayout.CENTER);
         center.add(tableWrapper, BorderLayout.CENTER);
         p.add(center, BorderLayout.CENTER);
@@ -733,7 +690,7 @@ public class AdminDashboard extends JFrame {
         int i = 1;
         Map<String, Double> prices = ds.getPrices();
         for (DataStore.Product pr : ds.getProducts())
-            model.addRow(new Object[]{i++, pr.brand, pr.size, pr.filled, pr.empty,
+            model.addRow(new Object[]{i++, pr.brand, pr.filled, pr.empty,
                 pr.total(), UIKit.peso(prices.getOrDefault(pr.brand, 0.0)), "Restock"});
     }
 
@@ -744,7 +701,7 @@ public class AdminDashboard extends JFrame {
         Map<String, Double> prices = ds.getPrices();
         for (DataStore.Product pr : ds.getProducts())
             if (q.isEmpty() || pr.brand.toLowerCase().contains(q))
-                model.addRow(new Object[]{i++, pr.brand, pr.size, pr.filled, pr.empty,
+                model.addRow(new Object[]{i++, pr.brand, pr.filled, pr.empty,
                     pr.total(), UIKit.peso(prices.getOrDefault(pr.brand, 0.0)), "Restock"});
     }
 
@@ -770,7 +727,6 @@ public class AdminDashboard extends JFrame {
         private int currentRow;
         private final DefaultTableModel model;
         private final JPanel pagePanel;
-
         RestockOnlyEditor(JCheckBox cb, DefaultTableModel model, JPanel pagePanel) {
             super(cb);
             this.model = model;
@@ -787,14 +743,12 @@ public class AdminDashboard extends JFrame {
                     showRestockDialog(prods.get(currentRow), model, pagePanel);
             });
         }
-
         public Component getTableCellEditorComponent(JTable table, Object value,
                 boolean isSelected, int row, int column) {
             this.currentRow = row;
             panel.setBackground(UIKit.CARD_BG);
             return panel;
         }
-
         public Object getCellEditorValue() { return "Restock"; }
     }
 
@@ -837,7 +791,7 @@ public class AdminDashboard extends JFrame {
         d.setVisible(true);
     }
 
-    // ─── Orders ──────────────────────────────────────────────────
+    // ─── Orders (no size column) ─────────────────────────────────
     private JScrollPane pageOrders() {
         JPanel p = UIKit.padded();
         p.setLayout(new BorderLayout(0, 14));
@@ -859,19 +813,20 @@ public class AdminDashboard extends JFrame {
         toolbar.add(newOrderBtn);
         p.add(toolbar, BorderLayout.NORTH);
 
+        // Columns: Order #, Customer, Address, Brand, Qty, Total, Status, Actions
         DefaultTableModel model = buildOrderModel("All", "");
         JTable tbl = new JTable(model) { public boolean isCellEditable(int r, int c) { return false; } };
         UIKit.styleTable(tbl);
-        tbl.getColumnModel().getColumn(7).setCellRenderer(UIKit.statusRenderer());
-        tbl.getColumnModel().getColumn(8).setPreferredWidth(150);
-        tbl.getColumnModel().getColumn(8).setCellRenderer(
+        tbl.getColumnModel().getColumn(6).setCellRenderer(UIKit.statusRenderer());
+        tbl.getColumnModel().getColumn(7).setPreferredWidth(150);
+        tbl.getColumnModel().getColumn(7).setCellRenderer(
             UIKit.actionRenderer("Edit", UIKit.ACCENT, "Cancel", UIKit.ACCENT4));
 
         tbl.addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent e) {
                 int row = tbl.rowAtPoint(e.getPoint());
                 int col = tbl.columnAtPoint(e.getPoint());
-                if (row < 0 || col != 8) return;
+                if (row < 0 || col != 7) return;
                 String orderId = model.getValueAt(row, 0).toString();
                 DataStore.Order order = findOrderById(orderId);
                 if (order == null) return;
@@ -893,7 +848,8 @@ public class AdminDashboard extends JFrame {
                         order.riderId = 0;
                         ds.updateOrder(order);
                         ds.logActivity(currentAdmin.username, "Cancel Order", order.id);
-                        refreshOrderTable(model, "All", "");
+                        refreshOrderTable(model, statusFilter.getSelectedItem().toString(),
+                            UIKit.searchVal(search, "Search orders..."));
                     }
                 }
             }
@@ -922,7 +878,7 @@ public class AdminDashboard extends JFrame {
     }
 
     private DefaultTableModel buildOrderModel(String statusFilter, String search) {
-        String[] cols = {"Order #", "Customer", "Address", "Brand", "Size", "Qty", "Total", "Status", "Actions"};
+        String[] cols = {"Order #", "Customer", "Address", "Brand", "Qty", "Total", "Status", "Actions"};
         DefaultTableModel m = new DefaultTableModel(cols, 0) { public boolean isCellEditable(int r, int c) { return false; } };
         refreshOrderRows(m, statusFilter, search);
         return m;
@@ -938,7 +894,7 @@ public class AdminDashboard extends JFrame {
                 || o.id.toLowerCase().contains(search.toLowerCase())
                 || o.customerName.toLowerCase().contains(search.toLowerCase());
             if (statusOk && searchOk)
-                m.addRow(new Object[]{o.id, o.customerName, o.address, o.brand, o.size, o.qty,
+                m.addRow(new Object[]{o.id, o.customerName, o.address, o.brand, o.qty,
                     UIKit.peso(o.total), o.status, ""});
         }
     }
@@ -948,7 +904,7 @@ public class AdminDashboard extends JFrame {
     private void showOrderDialog(DataStore.Order existing, DefaultTableModel model, JTable tbl) {
         boolean isNew = (existing == null);
         JDialog d = new JDialog(this, isNew ? "New Order" : "Edit Order — " + existing.id, true);
-        d.setSize(520, 620);
+        d.setSize(520, 600);
         d.setLocationRelativeTo(this);
         d.setLayout(new BorderLayout());
 
@@ -982,7 +938,6 @@ public class AdminDashboard extends JFrame {
         });
 
         JComboBox<String> brandC  = UIKit.combo(DataStore.BRANDS);
-        JComboBox<String> sizeC   = UIKit.combo(DataStore.SIZES);
         JTextField qtyF           = UIKit.formField(isNew ? "1" : String.valueOf(existing.qty));
         JComboBox<String> statusC = UIKit.combo(DataStore.ORDER_STATUSES);
         JComboBox<String> payC    = UIKit.combo(DataStore.PAYMENT_METHODS);
@@ -998,7 +953,6 @@ public class AdminDashboard extends JFrame {
 
         if (!isNew) {
             brandC.setSelectedItem(existing.brand);
-            sizeC.setSelectedItem(existing.size);
             statusC.setSelectedItem(existing.status);
             payC.setSelectedItem(existing.paymentMethod);
             typeC.setSelectedItem(existing.deliveryType);
@@ -1025,7 +979,6 @@ public class AdminDashboard extends JFrame {
         });
         updateTotal.run();
 
-        // Customer section header
         JLabel custSectionLbl = new JLabel("CUSTOMER INFORMATION");
         custSectionLbl.setFont(new Font("SansSerif", Font.BOLD, 10));
         custSectionLbl.setForeground(UIKit.ACCENT);
@@ -1048,7 +1001,6 @@ public class AdminDashboard extends JFrame {
         orderSectionLbl.setAlignmentX(Component.LEFT_ALIGNMENT);
         form.add(orderSectionLbl);           form.add(Box.createVerticalStrut(8));
         form.add(UIKit.formRow("LPG Brand:", brandC));      form.add(Box.createVerticalStrut(8));
-        form.add(UIKit.formRow("Size:", sizeC));            form.add(Box.createVerticalStrut(8));
         form.add(UIKit.formRow("Quantity:", qtyF));         form.add(Box.createVerticalStrut(8));
         form.add(UIKit.formRow("Order Type:", typeC));      form.add(Box.createVerticalStrut(8));
         form.add(UIKit.formRow("Status:", statusC));        form.add(Box.createVerticalStrut(8));
@@ -1071,7 +1023,6 @@ public class AdminDashboard extends JFrame {
             String name = nameF.getText().trim();
             String addr = addrF.getText().trim();
             String brand = brandC.getSelectedItem().toString();
-            String size  = sizeC.getSelectedItem().toString();
             String status = statusC.getSelectedItem().toString();
             String pay  = payC.getSelectedItem().toString();
             String type = typeC.getSelectedItem().toString();
@@ -1097,8 +1048,7 @@ public class AdminDashboard extends JFrame {
 
             if (isNew) {
                 String oid = ds.nextOrderId();
-                DataStore.Order o = new DataStore.Order(oid, name, addr, brand, size, qty, price, fee, status, today);
-                o.paymentMethod = pay;
+                    DataStore.Order o = new DataStore.Order(oid, name, addr, brand, "", qty, price, fee, status, today);                o.paymentMethod = pay;
                 o.deliveryType  = type;
                 if (status.equals("Delivered") && selfPickup) {
                     o.paymentStatus = "Paid";
@@ -1123,7 +1073,7 @@ public class AdminDashboard extends JFrame {
                 if (existing.status.equals("Out for Delivery") && !status.equals("Out for Delivery") && existing.riderId > 0)
                     ds.freeRider(existing.riderId);
                 existing.customerName = name; existing.address = addr;
-                existing.brand = brand; existing.size = size; existing.qty = qty;
+                existing.brand = brand; existing.qty = qty;
                 existing.pricePerUnit = price; existing.deliveryFee = fee;
                 existing.total = qty * price + fee;
                 existing.status = status; existing.paymentMethod = pay; existing.deliveryType = type;
@@ -1181,7 +1131,6 @@ public class AdminDashboard extends JFrame {
         return row;
     }
 
-    // ─── Self-Pickup Payment Dialog ───────────────────────────────
     private void showSelfPickupPaymentDialog(DataStore.Order order, DataStore.Product pr, boolean isNewlyInserted) {
         JDialog d = new JDialog(this, "Self-Pickup Payment — " + order.id, true);
         d.setSize(450, 360);
@@ -1293,7 +1242,6 @@ public class AdminDashboard extends JFrame {
         d.setVisible(true);
     }
 
-    // ─── Receipt dialog ───────────────────────────────────────────
     private void showReceiptDialog(DataStore.Order o, String paymentMethod, double amountPaid, double change) {
         JDialog d = new JDialog(this, "Receipt — " + o.id, true);
         d.setSize(440, 580);
@@ -1305,7 +1253,6 @@ public class AdminDashboard extends JFrame {
         receipt.setBackground(Color.WHITE);
         receipt.setBorder(BorderFactory.createEmptyBorder(28, 34, 28, 34));
 
-        // Header
         JLabel bizName = new JLabel(ds.getBusinessName(), SwingConstants.CENTER);
         bizName.setFont(new Font("SansSerif", Font.BOLD, 20));
         bizName.setForeground(UIKit.ACCENT);
@@ -1340,7 +1287,7 @@ public class AdminDashboard extends JFrame {
         receipt.add(receiptDivider());
         receipt.add(Box.createVerticalStrut(14));
 
-        receipt.add(receiptRow("Product:", o.brand + " (" + o.size + ")"));
+        receipt.add(receiptRow("Product:", o.brand));
         receipt.add(receiptRow("Quantity:", String.valueOf(o.qty)));
         receipt.add(receiptRow("Price/cyl:", UIKit.peso(o.pricePerUnit)));
         receipt.add(receiptRow("Delivery Fee:", o.deliveryFee == 0 ? "₱ 0 (Self-Pickup)" : UIKit.peso(o.deliveryFee)));
@@ -1421,12 +1368,11 @@ public class AdminDashboard extends JFrame {
         return row;
     }
 
-    // ─── Deliveries ───────────────────────────────────────────────
+    // ─── Deliveries (unchanged apart from removing any size traces) ───
     private JScrollPane pageDeliveries() {
         JPanel p = UIKit.padded();
         p.setLayout(new BorderLayout(0, 16));
 
-        // Stat cards
         JPanel sc = new JPanel(new GridLayout(1, 3, 14, 0));
         sc.setOpaque(false);
         sc.setPreferredSize(new Dimension(0, 96));
@@ -1442,22 +1388,18 @@ public class AdminDashboard extends JFrame {
         mainStack.setLayout(new BoxLayout(mainStack, BoxLayout.Y_AXIS));
         mainStack.setOpaque(false);
 
-        // Section 1: Assign Rider to Normal Order
         JPanel assignCard = buildDeliveryAssignSection();
         mainStack.add(assignCard);
         mainStack.add(Box.createVerticalStrut(14));
 
-        // Section 2: Return Request Assignments
         JPanel assignRetCard = buildReturnAssignSection();
         mainStack.add(assignRetCard);
         mainStack.add(Box.createVerticalStrut(14));
 
-        // Section 3: Active Deliveries Table
         JPanel delivCard = buildActiveDeliveriesTable();
         mainStack.add(delivCard);
         mainStack.add(Box.createVerticalStrut(14));
 
-        // Section 4: Active Return Deliveries Table
         JPanel retDelivCard = buildReturnDeliveryTable();
         mainStack.add(retDelivCard);
 
@@ -1859,7 +1801,7 @@ public class AdminDashboard extends JFrame {
         d.setVisible(true);
     }
 
-    // ─── Sales ───────────────────────────────────────────────────
+    // ─── Sales (unchanged) ─────────────────────────────────────────
     private JScrollPane pageSales() {
         JPanel p = UIKit.padded();
         p.setLayout(new BorderLayout(0, 18));
@@ -1885,7 +1827,6 @@ public class AdminDashboard extends JFrame {
         topSection.add(Box.createVerticalStrut(16));
         p.add(topSection, BorderLayout.NORTH);
 
-        // Transactions table
         JPanel tableCard = UIKit.card();
         tableCard.setLayout(new BorderLayout());
         tableCard.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
@@ -1926,7 +1867,7 @@ public class AdminDashboard extends JFrame {
         return UIKit.scrollWrap(p);
     }
 
-    // ─── Cylinders ───────────────────────────────────────────────
+    // ─── Cylinders (no size) ─────────────────────────────────────
     private JScrollPane pageCylinders() {
         JPanel p = UIKit.padded();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
@@ -1991,7 +1932,6 @@ public class AdminDashboard extends JFrame {
         tableCard.add(UIKit.tableScroll(tbl), BorderLayout.CENTER);
         p.add(tableCard);
 
-        // Inspection panel
         List<DataStore.CylinderLog> pendingInspection = cyls.stream()
             .filter(c -> c.status.equals(DataStore.CYL_UNDER_INSPECTION))
             .collect(Collectors.toList());
@@ -2165,7 +2105,7 @@ public class AdminDashboard extends JFrame {
         d.setVisible(true);
     }
 
-    // ─── Returns ─────────────────────────────────────────────────
+    // ─── Returns (no size) ──────────────────────────────────────
     private JScrollPane pageReturns() {
         JPanel p = UIKit.padded();
         p.setLayout(new BorderLayout(0, 14));
@@ -2188,7 +2128,6 @@ public class AdminDashboard extends JFrame {
         tabs.setFont(new Font("SansSerif", Font.PLAIN, 13));
         tabs.setBackground(UIKit.CONTENT_BG);
 
-        // Tab 1: Issue/Damage Requests
         JPanel reqTab = new JPanel(new BorderLayout(0, 10));
         reqTab.setOpaque(false);
         reqTab.setBorder(BorderFactory.createEmptyBorder(10, 0, 0, 0));
@@ -2242,7 +2181,6 @@ public class AdminDashboard extends JFrame {
         reqTab.add(reqHint, BorderLayout.SOUTH);
         tabs.addTab("Issue / Damage Requests", reqTab);
 
-        // Tab 2: Inspection Records
         tabs.addTab("Inspection Records", buildInspectionTab());
 
         p.add(tabs, BorderLayout.CENTER);
@@ -2446,7 +2384,6 @@ public class AdminDashboard extends JFrame {
         info.add(infoRow("Current Status:", req.requestStatus));
         info.add(Box.createVerticalStrut(20));
 
-        // Status badge
         JLabel statusBadge = new JLabel(req.requestStatus, SwingConstants.CENTER);
         statusBadge.setFont(new Font("SansSerif", Font.BOLD, 11));
         UIKit.applyStatusColor(statusBadge, req.requestStatus);
@@ -2454,7 +2391,6 @@ public class AdminDashboard extends JFrame {
         info.add(statusBadge);
         info.add(Box.createVerticalStrut(16));
 
-        // Action panel
         JPanel actionPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 0));
         actionPanel.setOpaque(false);
         String status = req.requestStatus;
@@ -2579,7 +2515,7 @@ public class AdminDashboard extends JFrame {
         return row;
     }
 
-    // ─── Customers ───────────────────────────────────────────────
+    // ─── Customers (no size) ────────────────────────────────────
     private JScrollPane pageCustomers() {
         JPanel p = UIKit.padded();
         p.setLayout(new BorderLayout(0, 14));
@@ -2686,7 +2622,7 @@ public class AdminDashboard extends JFrame {
         }
         JTable tbl = new JTable(rows, cols) { public boolean isCellEditable(int r, int c) { return false; } };
         UIKit.styleTable(tbl);
-        tbl.getColumnModel().getColumn(7).setCellRenderer(UIKit.statusRenderer());
+        tbl.getColumnModel().getColumn(6).setCellRenderer(UIKit.statusRenderer());
 
         JPanel header = new JPanel(new BorderLayout());
         header.setBorder(BorderFactory.createEmptyBorder(12, 16, 10, 16));
@@ -2760,7 +2696,7 @@ public class AdminDashboard extends JFrame {
         d.setVisible(true);
     }
 
-    // ─── Notifications ───────────────────────────────────────────
+    // ─── Notifications (no size) ─────────────────────────────────
     private JScrollPane pageNotifications() {
         JPanel p = UIKit.padded();
         p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
@@ -2823,9 +2759,5 @@ public class AdminDashboard extends JFrame {
 
         return UIKit.scrollWrap(p);
     }
-
-    // ─── Helper interface for lambda (unused, kept for compatibility) ───
-    private interface FontStyleGetter {
-        int getStyle(boolean selected);
-    }
 }
+
